@@ -1,0 +1,6 @@
+flask
+gunicorn
+google-genai
+python-dotenv
+numpy
+pypdf
