@@ -4,7 +4,7 @@ from rag_engine import RAGEngine
 
 
 class RAGChatbot:
-    def __init__(self, rag_engine: RAGEngine | None = None, model: str = "gemini-2.5-flash"):
+    def __init__(self, rag_engine: RAGEngine | None = None, model: str = "gemini-3.8-flash"):
         self.client = genai.Client()
         self.model = model
         self.rag = rag_engine or RAGEngine()
