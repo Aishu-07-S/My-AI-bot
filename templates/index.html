@@ -3,31 +3,63 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>4_AIChatbot - RAG Assistant</title>
+  <title>NovaRAG — AI Knowledge Assistant</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
 </head>
 <body>
-  <main class="chat-wrapper">
+  <!-- Ambient background glow orbs -->
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+
+  <main class="app-shell">
     <header class="chat-header">
-      <h1>RAG AI Chatbot</h1>
-      <p>Answers grounded in your knowledge base</p>
+      <div class="brand">
+        <div class="bot-avatar-badge">✦</div>
+        <div>
+          <h1>NovaRAG Assistant</h1>
+          <p class="subtitle">
+            <span class="status-dot"></span> Grounded in your Knowledge Base
+          </p>
+        </div>
+      </div>
+      <button type="button" id="clear-btn" class="ghost-btn" title="Clear conversation">
+        Clear Chat
+      </button>
     </header>
 
-    <div id="chat-messages" class="chat-messages">
-      <div class="message bot-message">
-        Hi! Ask me anything from your knowledge base.
+    <section id="chat-messages" class="chat-messages" aria-live="polite">
+      <div class="message-row bot">
+        <div class="avatar">AI</div>
+        <div class="bubble">
+          <p>Hi! I answer questions directly from your knowledge base with source citations. Try one of the topics below or ask your own question.</p>
+          <div class="suggestions" id="suggestions">
+            <button type="button" class="chip" data-prompt="What is the work from home and leave carry forward policy?">Leave & WFH Policy</button>
+            <button type="button" class="chip" data-prompt="How do I connect to the VPN and how long does a session last?">VPN & Security</button>
+            <button type="button" class="chip" data-prompt="What is the home-office setup reimbursement limit?">Hardware Stipend</button>
+            <button type="button" class="chip" data-prompt="Compare Free and Pro API rate limits.">API Rate Limits</button>
+          </div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <form id="chat-form" class="chat-form">
+    <form id="chat-form" class="chat-composer">
       <input
         id="user-input"
         type="text"
-        placeholder="Type your question..."
+        placeholder="Ask anything from the knowledge base..."
         autocomplete="off"
         required
       />
-      <button type="submit" id="send-btn">Send</button>
+      <button type="submit" id="send-btn" class="send-btn" aria-label="Send message">
+        <span>Send</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
     </form>
   </main>
 
