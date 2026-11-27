@@ -1,68 +1,209 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NovaRAG — AI Knowledge Assistant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MY BOT ASSISTANT | Knowledge Support</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
+
 <body>
-  <!-- Ambient background glow orbs -->
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
 
-  <main class="app-shell">
-    <header class="chat-header">
-      <div class="brand">
-        <div class="bot-avatar-badge">✦</div>
-        <div>
-          <h1>NovaRAG Assistant</h1>
-          <p class="subtitle">
-            <span class="status-dot"></span> Grounded in your Knowledge Base
-          </p>
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i data-lucide="sparkles"></i>
+            </div>
+            <span>MY BOT <span class="brand-highlight">ASSISTANT</span></span>
         </div>
-      </div>
-      <button type="button" id="clear-btn" class="ghost-btn" title="Clear conversation">
-        Clear Chat
-      </button>
-    </header>
 
-    <section id="chat-messages" class="chat-messages" aria-live="polite">
-      <div class="message-row bot">
-        <div class="avatar">AI</div>
-        <div class="bubble">
-          <p>Hi! I answer questions directly from your knowledge base with source citations. Try one of the topics below or ask your own question.</p>
-          <div class="suggestions" id="suggestions">
-            <button type="button" class="chip" data-prompt="What is the work from home and leave carry forward policy?">Leave & WFH Policy</button>
-            <button type="button" class="chip" data-prompt="How do I connect to the VPN and how long does a session last?">VPN & Security</button>
-            <button type="button" class="chip" data-prompt="What is the home-office setup reimbursement limit?">Hardware Stipend</button>
-            <button type="button" class="chip" data-prompt="Compare Free and Pro API rate limits.">API Rate Limits</button>
-          </div>
+        <button class="new-chat-btn" id="newChatBtn">
+            <i data-lucide="plus"></i>
+            <span>New conversation</span>
+        </button>
+
+        <div class="sidebar-section">
+            <p class="sidebar-label">WORKSPACE</p>
+
+            <div class="nav-item active">
+                <i data-lucide="message-square"></i>
+                <span>MY BOT ASSISTANT</span>
+            </div>
+
+            <div class="nav-item">
+                <i data-lucide="book-open"></i>
+                <span>Knowledge Base</span>
+            </div>
         </div>
-      </div>
-    </section>
 
-    <form id="chat-form" class="chat-composer">
-      <input
-        id="user-input"
-        type="text"
-        placeholder="Ask anything from the knowledge base..."
-        autocomplete="off"
-        required
-      />
-      <button type="submit" id="send-btn" class="send-btn" aria-label="Send message">
-        <span>Send</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13"></line>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-        </svg>
-      </button>
-    </form>
-  </main>
+        <div class="sidebar-section history-section">
+            <p class="sidebar-label">RECENT CONVERSATIONS</p>
+            <div class="history-list" id="conversationHistory" aria-live="polite"></div>
+        </div>
 
-  <script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+        <div class="sidebar-bottom">
+
+            <div class="status-card">
+                <span class="status-dot"></span>
+                <div>
+                    <strong>System operational</strong>
+                    <small>AI assistant is ready</small>
+                </div>
+            </div>
+
+            <div class="profile">
+                <div class="profile-avatar">M</div>
+                <div class="profile-info">
+                    <strong>MY BOT ASSISTANT</strong>
+                    <small>Knowledge Base Assistant</small>
+                </div>
+                <i data-lucide="more-horizontal"></i>
+            </div>
+
+        </div>
+
+    </aside>
+
+    <button class="sidebar-backdrop" id="sidebarBackdrop" aria-label="Close menu" tabindex="-1"></button>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP NAVIGATION -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+
+                <button class="icon-btn menu-button" id="menuBtn"
+                        aria-label="Toggle menu" aria-expanded="true"
+                        aria-controls="sidebar" title="Toggle menu">
+                    <i data-lucide="menu"></i>
+                </button>
+
+                <div>
+                    <h2>MY BOT ASSISTANT</h2>
+                    <p class="topbar-subtitle">Answers grounded in your knowledge base</p>
+                </div>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="online-status">
+                    <span class="status-dot"></span>
+                    Online
+                </div>
+
+                <button class="icon-btn" id="themeToggle"
+                        aria-label="Toggle light and dark mode"
+                        title="Toggle theme">
+                    <i data-lucide="moon" id="themeIcon"></i>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- CHAT AREA -->
+        <section class="chat-area" id="chatArea">
+
+            <div class="welcome-screen" id="welcomeScreen">
+
+                <div class="welcome-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+
+                <span class="welcome-tag">KNOWLEDGE BASE ASSISTANT</span>
+
+                <h1>How can I help<br>you <span>today?</span></h1>
+
+                <p class="welcome-description">
+                    Ask about workplace policies, IT access,
+                    reimbursements, subscriptions, orders, and product
+                    support. I'll find relevant answers in the knowledge base.
+                </p>
+
+            </div>
+
+
+            <!-- MESSAGES WILL APPEAR HERE -->
+            <div class="messages-container" id="chatMessages"></div>
+
+        </section>
+
+
+        <!-- INPUT AREA -->
+        <footer class="input-section">
+
+            <div class="suggested-questions" aria-label="Suggested questions">
+                <span class="suggested-label">Try asking</span>
+                <div class="suggestion-list">
+                    <button class="suggestion-card" data-question="How many paid leave days do employees get?">Annual leave</button>
+                    <button class="suggestion-card" data-question="How long does delivery take?">Delivery time</button>
+                    <button class="suggestion-card" data-question="What is your return policy?">Return policy</button>
+                    <button class="suggestion-card" data-question="How many requests per minute are allowed on the free API tier?">API limits</button>
+                </div>
+            </div>
+
+            <div class="input-wrapper">
+
+                <div class="input-box">
+
+                    <textarea
+                        id="userInput"
+                        placeholder="Ask MY BOT ASSISTANT..."
+                        rows="1"
+                        aria-label="Enter your question"
+                    ></textarea>
+
+                    <button id="sendButton" class="send-btn"
+                            aria-label="Send message">
+                        <i data-lucide="arrow-up"></i>
+                    </button>
+
+                </div>
+
+                <div class="input-bottom">
+                    <span>
+                        <i data-lucide="shield-check"></i>
+                        Answers are based on available knowledge sources.
+                    </span>
+
+                    <span>Powered by Python & RAG</span>
+                </div>
+
+            </div>
+
+            <p class="disclaimer">
+                AI can make mistakes. Please verify important information.
+            </p>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='chatbot.js') }}"></script>
+
 </body>
 </html>
