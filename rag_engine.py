@@ -23,7 +23,7 @@ class RAGEngine:
 
         self.knowledge_base_path = Path(knowledge_base_path)
 
-        self.model_name = model_name
+        self.model_name = os.getenv("EMBEDDING_MODEL", model_name)
 
         self.threshold = float(
             os.getenv("RAG_MIN_SCORE", threshold)
@@ -360,4 +360,4 @@ class RAGEngine:
             "sources": sources,
             "mode": generation_mode
         }
-
+ 
