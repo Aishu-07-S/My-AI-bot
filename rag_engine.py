@@ -4,12 +4,12 @@ import os
 import re
 from pathlib import Path
 from google import genai
+from google.genai import types
 from dotenv import load_dotenv
 load_dotenv()
 
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 
 class RAGEngine:
@@ -17,13 +17,16 @@ class RAGEngine:
     def __init__(
         self,
         knowledge_base_path,
-        model_name="sentence-transformers/all-MiniLM-L6-v2",
+        model_name="gemini-embedding-001",
         threshold=0.35
     ):
 
         self.knowledge_base_path = Path(knowledge_base_path)
 
-        self.model_name = os.getenv("EMBEDDING_MODEL", model_name)
+        self.embedding_model = os.getenv(
+            "EMBEDDING_MODEL",
+            model_name
+        )
 
         self.threshold = float(
             os.getenv("RAG_MIN_SCORE", threshold)
@@ -33,35 +36,52 @@ class RAGEngine:
         self.documents = []
         self.document_embeddings = None
 
-        print("Loading Sentence Transformer model...")
-
-        # Load the pretrained transformer only once
-        self.model = SentenceTransformer(
-            self.model_name,
-            device="cpu",
-            token=False
-        )
-
-        print("Transformer model loaded successfully!")
-
-        self.load_knowledge_base()
-
-        self.build_index()
-
-        # Initialize Gemini
+        # Initialize Gemini API
         api_key = os.getenv("GEMINI_API_KEY")
 
         if not api_key:
-            raise ValueError("GEMINI_API_KEY not found in environment.")
+            raise ValueError("GEMINI_API_KEY not found.")
 
+        self.gemini_client = genai.Client(api_key=api_key)
+
+        # Keep your existing generative model
         self.gemini_model = os.getenv(
             "GEMINI_MODEL",
             "gemini-3.8-flash"
         )
 
-        self.gemini_client = genai.Client(api_key=api_key)
+        print("Gemini Embeddings API initialized!")
 
-        print("Gemini client initialized successfully!")
+        self.load_knowledge_base()
+        self.build_index()
+
+        print("MY BOT ASSISTANT RAG engine initialized successfully!")
+
+    def get_embeddings(self, texts, task_type):
+        if not texts:
+            return np.empty((0, 0), dtype=np.float32)
+
+        response = self.gemini_client.models.embed_content(
+            model=self.embedding_model,
+            contents=texts,
+            config=types.EmbedContentConfig(
+                task_type=task_type
+            )
+        )
+
+        embeddings = np.array(
+            [item.values for item in response.embeddings],
+            dtype=np.float32
+        )
+
+        # Normalize vectors for cosine similarity
+        norms = np.linalg.norm(
+            embeddings,
+            axis=1,
+            keepdims=True
+        )
+
+        return embeddings / np.maximum(norms, 1e-12)
 
     # ----------------------------------
     # LOAD KNOWLEDGE BASE
@@ -129,11 +149,9 @@ class RAGEngine:
         if not self.documents:
             raise ValueError("Knowledge base contains no usable documents.")
 
-        self.document_embeddings = self.model.encode(
+        self.document_embeddings = self.get_embeddings(
             texts,
-            convert_to_numpy=True,
-            normalize_embeddings=True,
-            show_progress_bar=False,
+            task_type="RETRIEVAL_DOCUMENT"
         )
 
 
@@ -149,11 +167,9 @@ class RAGEngine:
         if self.document_embeddings is None or not self.documents:
             return [], 0.0
 
-        query_embedding = self.model.encode(
+        query_embedding = self.get_embeddings(
             [user_query.strip()],
-            convert_to_numpy=True,
-            normalize_embeddings=True,
-            show_progress_bar=False
+            task_type="RETRIEVAL_QUERY"
         )
 
         scores = np.dot(
